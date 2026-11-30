@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACTE Leads</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ACTE Leads">
+<meta name="theme-color" content="#F26B21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root { --o:#F26B21; --o-dark:#C9520F; --ink:#1d1d1f; --mute:#6e6e73; --line:#e3e3e8; --bg:#f6f6f8; --ok:#1a8f4b; --warn:#b26a00; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink);
+         padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; position:sticky; top:0; z-index:5; }
+  .brand { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .brand h1 { margin:0; font-size:19px; } .brand h1 span { color:var(--o); }
+  .pill { font-size:13px; padding:4px 10px; border-radius:999px; background:#eee; color:var(--mute); white-space:nowrap; }
+  .pill.ok { background:#e5f5ec; color:var(--ok); } .pill.warn { background:#fff2df; color:var(--warn); }
+  main { padding:16px; max-width:560px; margin:0 auto; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; }
+  label { display:block; font-size:13px; font-weight:600; color:var(--mute); margin:10px 0 4px; }
+  label:first-child { margin-top:0; }
+  input, textarea, select { width:100%; font-size:17px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font-family:inherit; }
+  input:focus, textarea:focus, select:focus { outline:2px solid var(--o); border-color:transparent; }
+  textarea { min-height:76px; resize:vertical; }
+  .row { display:flex; gap:10px; } .row > div { flex:1; min-width:0; }
+  .seg { display:flex; gap:6px; }
+  .seg button { flex:1; padding:10px 4px; font-size:15px; border:1px solid var(--line); background:#fff; border-radius:10px; color:var(--ink); font-weight:600; }
+  .seg button.on { background:var(--o); color:#fff; border-color:var(--o); }
+  .seg.small button { font-size:14px; padding:8px 2px; }
+  .check { display:flex; align-items:center; gap:10px; margin-top:14px; font-size:15px; }
+  .check input { width:24px; height:24px; accent-color:var(--o); }
+  .hint { font-size:13px; color:var(--mute); margin-top:4px; }
+  .primary { width:100%; margin-top:16px; padding:15px; font-size:18px; font-weight:700; color:#fff; background:var(--o); border:0; border-radius:12px; }
+  .primary:active { background:var(--o-dark); }
+  .ghost { padding:9px 12px; font-size:14px; border:1px solid var(--line); background:#fff; border-radius:10px; color:var(--ink); }
+  .req { color:var(--o); }
+  .err { color:#c62828; font-size:14px; margin-top:8px; min-height:1em; }
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 20px); transform:translateX(-50%) translateY(150%);
+           background:var(--ink); color:#fff; padding:12px 18px; border-radius:12px; font-size:15px; transition:transform .25s; z-index:10; max-width:90vw; text-align:center; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  h2 { font-size:16px; margin:4px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .lead { border-top:1px solid var(--line); padding:10px 0; display:flex; justify-content:space-between; gap:10px; }
+  .lead:first-of-type { border-top:0; }
+  .lead .who { font-weight:600; } .lead .meta { font-size:13px; color:var(--mute); overflow-wrap:anywhere; }
+  .tag { font-size:12px; padding:3px 8px; border-radius:999px; align-self:flex-start; white-space:nowrap; }
+  .tag.q { background:#fff2df; color:var(--warn); } .tag.s { background:#e5f5ec; color:var(--ok); }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .empty { color:var(--mute); font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chips button { padding:9px 12px; font-size:15px; border:1px solid var(--line); background:#fff; border-radius:999px; color:var(--ink); font-weight:600; }
+  .chips button.on { background:var(--o); color:#fff; border-color:var(--o); }
+  .whobar { font-size:15px; color:var(--mute); padding-bottom:4px; } .whobar strong { color:var(--ink); }
+  .link { background:none; border:0; color:var(--o); font-size:15px; font-weight:600; padding:0 0 0 6px; }
+  select { -webkit-appearance:none; appearance:none; background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%); background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; padding-right:32px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1><span>Career Clutch</span> · ACTE leads</h1>
+    <span id="status" class="pill">…</span>
+  </div>
+</header>
+
+<main>
+  <form id="f" class="card" autocomplete="off" novalidate>
+    <div id="whoBar" class="whobar" hidden>Capturing as <strong id="whoName"></strong> <button type="button" class="link" id="whoChange">Change</button></div>
+    <div id="whoPick">
+      <label>Who's using this phone?</label>
+      <div class="seg" id="who">
+        <button type="button" data-v="Greg">Greg</button>
+        <button type="button" data-v="Naimish">Naimish</button>
+        <button type="button" data-v="Kelli">Kelli</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div><label for="firstName">First name <span class="req">*</span></label><input id="firstName" autocapitalize="words" enterkeyhint="next"></div>
+      <div><label for="lastName">Last name <span class="req">*</span></label><input id="lastName" autocapitalize="words" enterkeyhint="next"></div>
+    </div>
+
+    <label for="email">Email <span class="req">*</span></label>
+    <input id="email" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+
+    <label for="org">School / district / organization <span class="req">*</span></label>
+    <input id="org" autocapitalize="words" enterkeyhint="next">
+
+    <label>Who are they?</label>
+    <div class="chips" id="contactType">
+      <button type="button" data-v="Prospect">Prospect</button>
+      <button type="button" data-v="Customer">Customer</button>
+      <button type="button" data-v="Partner">Partner</button>
+      <button type="button" data-v="Government">Government</button>
+      <button type="button" data-v="Exhibitor / vendor">Exhibitor / vendor</button>
+      <button type="button" data-v="Other">Other</button>
+    </div>
+
+    <label for="role">Role</label>
+    <select id="role">
+        <option value="">Select a role…</option>
+        <option>CTE / CTAE Director</option>
+        <option>Work-Based Learning Coordinator</option>
+        <option>CTE Teacher / Instructor</option>
+        <option>School Counselor / Career Advisor</option>
+        <option>Principal / Assistant Principal</option>
+        <option>Superintendent / Assistant Superintendent</option>
+        <option>District Administrator</option>
+        <option>College / Technical College Staff</option>
+        <option>State Department of Education</option>
+        <option>Industry / Employer</option>
+        <option>Other</option>
+    </select>
+    <input id="roleOther" placeholder="Type their role" autocapitalize="words" hidden style="margin-top:8px">
+
+    <label for="state">State</label>
+    <select id="state">
+        <option value="">Select a state…</option>
+        <option>Alabama</option>
+        <option>Alaska</option>
+        <option>Arizona</option>
+        <option>Arkansas</option>
+        <option>California</option>
+        <option>Colorado</option>
+        <option>Connecticut</option>
+        <option>Delaware</option>
+        <option>District of Columbia</option>
+        <option>Florida</option>
+        <option>Georgia</option>
+        <option>Hawaii</option>
+        <option>Idaho</option>
+        <option>Illinois</option>
+        <option>Indiana</option>
+        <option>Iowa</option>
+        <option>Kansas</option>
+        <option>Kentucky</option>
+        <option>Louisiana</option>
+        <option>Maine</option>
+        <option>Maryland</option>
+        <option>Massachusetts</option>
+        <option>Michigan</option>
+        <option>Minnesota</option>
+        <option>Mississippi</option>
+        <option>Missouri</option>
+        <option>Montana</option>
+        <option>Nebraska</option>
+        <option>Nevada</option>
+        <option>New Hampshire</option>
+        <option>New Jersey</option>
+        <option>New Mexico</option>
+        <option>New York</option>
+        <option>North Carolina</option>
+        <option>North Dakota</option>
+        <option>Ohio</option>
+        <option>Oklahoma</option>
+        <option>Oregon</option>
+        <option>Pennsylvania</option>
+        <option>Rhode Island</option>
+        <option>South Carolina</option>
+        <option>South Dakota</option>
+        <option>Tennessee</option>
+        <option>Texas</option>
+        <option>Utah</option>
+        <option>Vermont</option>
+        <option>Virginia</option>
+        <option>Washington</option>
+        <option>West Virginia</option>
+        <option>Wisconsin</option>
+        <option>Wyoming</option>
+        <option>Puerto Rico</option>
+        <option>Outside the US</option>
+    </select>
+
+    <label for="phone">Phone</label>
+    <input id="phone" type="tel" inputmode="tel" enterkeyhint="next">
+
+    <label>Interest</label>
+    <div class="seg small" id="interest">
+      <button type="button" data-v="Hot">🔥 Hot</button>
+      <button type="button" data-v="Warm">Warm</button>
+      <button type="button" data-v="Cold">Cold</button>
+      <button type="button" data-v="Not a fit">Not a fit</button>
+    </div>
+
+    <label>Next step <span class="hint" style="font-weight:400">(pick any)</span></label>
+    <div class="chips" id="nextStep">
+      <button type="button" data-v="Book demo">Book demo</button>
+      <button type="button" data-v="Send info">Send info</button>
+      <button type="button" data-v="Send pricing">Send pricing</button>
+      <button type="button" data-v="Intro to decision maker">Intro to decision maker</button>
+      <button type="button" data-v="Pilot proposal">Pilot proposal</button>
+      <button type="button" data-v="No follow-up">No follow-up</button>
+    </div>
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" placeholder="Anything else worth remembering…"></textarea>
+
+    <label class="check"><input type="checkbox" id="sendEmail" checked> Send holding email</label>
+    <div class="hint" id="senderHint"></div>
+
+    <div class="err" id="err"></div>
+    <button class="primary" type="submit">Save lead</button>
+  </form>
+
+  <section class="card">
+    <h2><span>Leads on this phone (<span id="count">0</span>)</span><button class="ghost" id="syncNow" type="button">Sync now</button></h2>
+    <div id="list"></div>
+    <div class="tools">
+      <button class="ghost" id="export" type="button">Download backup (CSV)</button>
+    </div>
+    <div class="hint">Leads are saved on this phone first and sent to the Google Sheet whenever there's signal. Don't delete this app until everything says “Synced”.</div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== settings =====
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzRliYMvBuBxdDxvBPm6YO9o7MihF21XbjUmo4t5czh_2VnGiD3OQt3AMsguKSi9I7aOQ/exec';
+const TOKEN = 'cc-acte-2026-7f3k9q';
+const SENDER_FOR = { Greg: 'Greg', Naimish: 'Naimish', Kelli: 'Naimish' };
+
+// ===== storage =====
+const KEY = 'acteLeads.v1', WHO = 'acteLeads.who';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+const save = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { toast('⚠️ Could not save on this phone – download a backup now'); } };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+// ===== button groups =====
+// single-select group (tap again to clear when clearable)
+function seg(id, initial, clearable, onChange) {
+  const el = document.getElementById(id);
+  const state = { v: initial || '' };
+  state.paint = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === state.v));
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.v = (clearable && state.v === b.dataset.v) ? '' : b.dataset.v;
+    state.paint(); onChange && onChange(state.v);
+  });
+  state.paint(); return state;
+}
+// multi-select group
+function multi(id, onChange) {
+  const el = document.getElementById(id);
+  const state = { v: new Set() };
+  state.paint = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', state.v.has(b.dataset.v)));
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v;
+    if (state.v.has(v)) state.v.delete(v);
+    else if (v === 'No follow-up') { state.v.clear(); state.v.add(v); }
+    else { state.v.delete('No follow-up'); state.v.add(v); }
+    state.paint(); onChange && onChange(state.v);
+  });
+  return state;
+}
+
+// ----- who is using this phone (set once) -----
+let savedWho = ''; try { savedWho = localStorage.getItem(WHO) || ''; } catch (e) {}
+const who = seg('who', savedWho, false, v => { try { localStorage.setItem(WHO, v); } catch (e) {} showWho(); });
+function showWho() {
+  const set = !!who.v;
+  document.getElementById('whoBar').hidden = !set;
+  document.getElementById('whoPick').hidden = set;
+  document.getElementById('whoName').textContent = who.v === 'Naimish' ? 'Naimish' : who.v;
+  updateHint();
+}
+document.getElementById('whoChange').addEventListener('click', () => {
+  document.getElementById('whoBar').hidden = true; document.getElementById('whoPick').hidden = false;
+});
+
+const contactType = seg('contactType', '', true);
+const interest = seg('interest', '', true);
+const sendBox = document.getElementById('sendEmail');
+const nextStep = multi('nextStep', v => { sendBox.checked = !v.has('No follow-up'); });
+
+// role "Other" → free text
+const roleSel = document.getElementById('role'), roleOther = document.getElementById('roleOther');
+roleSel.addEventListener('change', () => { roleOther.hidden = roleSel.value !== 'Other'; if (!roleOther.hidden) roleOther.focus(); });
+
+function updateHint() {
+  const s = SENDER_FOR[who.v];
+  document.getElementById('senderHint').textContent = s
+    ? 'Email will come from ' + (s === 'Greg' ? 'Greg' : 'Nai') + "'s Gmail once this lead syncs."
+    : 'Pick who is using this phone at the top.';
+}
+showWho();
+
+// ===== form =====
+const f = document.getElementById('f');
+const val = id => document.getElementById(id).value.trim();
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  const err = document.getElementById('err'); err.textContent = '';
+  const email = val('email');
+  const problems = [];
+  if (!who.v) problems.push('who is using this phone');
+  if (!val('firstName')) problems.push('first name');
+  if (!val('lastName')) problems.push('last name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('a valid email');
+  if (!val('org')) problems.push('school / district');
+  if (problems.length) { err.textContent = 'Still needed: ' + problems.join(', ') + '.'; return; }
+  const role = roleSel.value === 'Other' ? (val('roleOther') ? 'Other: ' + val('roleOther') : 'Other') : roleSel.value;
+  const lead = {
+    id: uid(), capturedAt: new Date().toISOString(), capturedBy: who.v,
+    firstName: val('firstName'), lastName: val('lastName'), email: email,
+    org: val('org'), contactType: contactType.v, role: role, state: val('state'), phone: val('phone'),
+    interest: interest.v, nextStep: Array.from(nextStep.v).join(', '), notes: val('notes'),
+    sendEmail: sendBox.checked, synced: false
+  };
+  const all = load(); all.unshift(lead); save(all);
+  ['firstName','lastName','email','org','roleOther','phone','notes'].forEach(id => document.getElementById(id).value = '');
+  roleSel.value = ''; roleOther.hidden = true; document.getElementById('state').value = '';
+  contactType.v = ''; contactType.paint(); interest.v = ''; interest.paint(); nextStep.v.clear(); nextStep.paint();
+  sendBox.checked = true;
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Saved ✓ ' + lead.firstName + (navigator.onLine ? '' : ' (will sync when there’s signal)'));
+  sync();
+});
+
+// ===== list =====
+function render() {
+  const all = load();
+  document.getElementById('count').textContent = all.length;
+  const list = document.getElementById('list'); list.textContent = '';
+  if (!all.length) { const p = document.createElement('div'); p.className = 'empty'; p.textContent = 'No leads yet.'; list.appendChild(p); }
+  all.slice(0, 50).forEach(l => {
+    const row = document.createElement('div'); row.className = 'lead';
+    const left = document.createElement('div');
+    const w = document.createElement('div'); w.className = 'who'; w.textContent = (l.firstName + ' ' + l.lastName).trim() + (l.interest === 'Hot' ? ' 🔥' : '');
+    const m = document.createElement('div'); m.className = 'meta';
+    m.textContent = [l.org, l.email, 'by ' + l.capturedBy, new Date(l.capturedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })].filter(Boolean).join(' · ');
+    left.append(w, m);
+    const t = document.createElement('span'); t.className = 'tag ' + (l.synced ? 's' : 'q'); t.textContent = l.synced ? 'Synced' : 'Waiting';
+    row.append(left, t); list.appendChild(row);
+  });
+  if (all.length > 50) { const p = document.createElement('div'); p.className = 'empty'; p.textContent = '+ ' + (all.length - 50) + ' older'; list.appendChild(p); }
+  const waiting = all.filter(l => !l.synced).length;
+  const st = document.getElementById('status');
+  if (waiting) { st.className = 'pill warn'; st.textContent = waiting + ' waiting' + (navigator.onLine ? '' : ' · offline'); }
+  else { st.className = 'pill ok'; st.textContent = all.length ? 'All synced' : (navigator.onLine ? 'Online' : 'Offline'); }
+}
+
+// ===== sync =====
+let syncing = false;
+async function sync(manual) {
+  if (syncing) return;
+  const pending = load().filter(l => !l.synced);
+  if (!pending.length) { if (manual) toast('Everything is already synced'); render(); return; }
+  if (!navigator.onLine) { if (manual) toast('No signal – leads are safe on this phone'); render(); return; }
+  syncing = true;
+  try {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 25000);
+    const res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ token: TOKEN, leads: pending.map(({ synced, ...l }) => l) }), signal: ctrl.signal });
+    clearTimeout(timer);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'server error');
+    const ok = new Set(data.saved || []);
+    const all = load(); all.forEach(l => { if (ok.has(l.id)) l.synced = true; }); save(all);
+    if (manual || ok.size) toast('Synced ' + ok.size + ' lead' + (ok.size === 1 ? '' : 's') + ' ✓');
+  } catch (e) {
+    if (manual) toast('Couldn’t reach Google – will keep trying');
+  } finally { syncing = false; render(); }
+}
+document.getElementById('syncNow').addEventListener('click', () => sync(true));
+window.addEventListener('online', () => sync());
+window.addEventListener('offline', render);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+setInterval(() => sync(), 30000);
+
+// ===== backup =====
+document.getElementById('export').addEventListener('click', () => {
+  const cols = ['capturedAt','capturedBy','firstName','lastName','email','phone','org','contactType','role','state','interest','nextStep','notes','sendEmail','synced'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = [cols.join(',')].concat(load().map(l => cols.map(c => q(l[c])).join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'acte-leads-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
+// ===== toast =====
+let tt; function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+
+// ===== offline support =====
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+
+render(); sync();
+</script>
+</body>
+</html>
