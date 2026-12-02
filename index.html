@@ -59,6 +59,11 @@
   .whobar { font-size:15px; color:var(--mute); padding-bottom:4px; } .whobar strong { color:var(--ink); }
   .link { background:none; border:0; color:var(--o); font-size:15px; font-weight:600; padding:0 0 0 6px; }
   select { -webkit-appearance:none; appearance:none; background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%); background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; padding-right:32px; }
+  .mode { padding:8px; }
+  body.partner .s-only, body:not(.partner) .p-only { display:none !important; }
+  body.partner header { background:#fff7f1; }
+  .tip { margin-top:10px; background:#fff7f1; border:1px solid #f9d3bb; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.45; }
+  .tip b { color:var(--o-dark); }
 </style>
 </head>
 <body>
@@ -70,6 +75,13 @@
 </header>
 
 <main>
+  <div class="mode card" id="modeCard">
+    <div class="seg" id="mode">
+      <button type="button" data-v="sales">Sales lead</button>
+      <button type="button" data-v="partner">Partner</button>
+    </div>
+  </div>
+
   <form id="f" class="card" autocomplete="off" novalidate>
     <div id="whoBar" class="whobar" hidden>Capturing as <strong id="whoName"></strong> <button type="button" class="link" id="whoChange">Change</button></div>
     <div id="whoPick">
@@ -81,6 +93,74 @@
       </div>
     </div>
 
+    <div class="p-only">
+      <label for="company">Company <span class="req">*</span></label>
+      <select id="company">
+        <option value="">Select a company…</option>
+        <option value="0">21Skills, Inc. (YaizY) · booth 505</option>
+        <option value="1">ACT, Inc. · booth 801</option>
+        <option value="2">ACTE National · booth 1217</option>
+        <option value="3">Big Picture Learning · booth 2709</option>
+        <option value="4">Business Professionals of America · booth 1324</option>
+        <option value="5">Career Bridge · booth 2442</option>
+        <option value="6">Career Launch · booth 2535</option>
+        <option value="7">Career Scoops · booth 834</option>
+        <option value="8">CareerSafe · booth 2505</option>
+        <option value="9">Certification Partners · booth 833</option>
+        <option value="10">Chmura Economics &amp; Analytics · booth 2610</option>
+        <option value="11">Conover Company · booth 836</option>
+        <option value="12">CTE IQ · booth 2244</option>
+        <option value="13">CTE Learn · booth 2943</option>
+        <option value="14">CTECS · booth 2528</option>
+        <option value="15">DECA · booth 1330</option>
+        <option value="16">DEPCO Enterprises · booth 1623</option>
+        <option value="17">E&amp;I Cooperative Services · booth 1804</option>
+        <option value="18">Edmentum (MajorClarity) · booth 724</option>
+        <option value="19">FBLA · booth 1227</option>
+        <option value="20">FCCLA · booth 1223</option>
+        <option value="21">Find Your Grind · booth 2209</option>
+        <option value="22">Goodheart-Willcox · booth 1417</option>
+        <option value="23">HOSA – Future Health Professionals · booth 1326</option>
+        <option value="24">Hour Republic · booth 2441</option>
+        <option value="25">iCEV · booth 1301</option>
+        <option value="26">Inspire EDU · booth 2443</option>
+        <option value="27">Knowledge Pillars · booth 837</option>
+        <option value="28">KP Education Systems · booth 1733</option>
+        <option value="29">Kuder · booth 2241</option>
+        <option value="30">MaiaLearning · booth 625</option>
+        <option value="31">MBA Research &amp; Curriculum Center · booth 1923</option>
+        <option value="32">NAF · booth 1924</option>
+        <option value="33">National Career Academy Coalition · booth 1935</option>
+        <option value="34">National FFA Organization · booth 1229</option>
+        <option value="35">NOCTI · booth 917</option>
+        <option value="36">Overgrad · booth 1605</option>
+        <option value="37">Pathful · booth 2317 / 2907 / 2909</option>
+        <option value="38">Paxton/Patterson · booth 1523</option>
+        <option value="39">Pearson Career Ready · booth 1017</option>
+        <option value="40">Roundhouse Partnership Solutions · booth 521</option>
+        <option value="41">SchooLinks · booth 2135</option>
+        <option value="42">SkillShiftEd · booth 542</option>
+        <option value="43">SkillsUSA · booth 2417</option>
+        <option value="44">SREB · booth 2233</option>
+        <option value="45">Stukent · booth 1609 / 1617</option>
+        <option value="46">Technical Training Aids (TTA) · booth 901</option>
+        <option value="47">The AET (Academic Experience Tracker) · booth 2926</option>
+        <option value="48">Tiggbee · booth 2229</option>
+        <option value="49">Transfr · booth 740</option>
+        <option value="50">Trivium CTE · booth 420</option>
+        <option value="51">Wayground · booth 543</option>
+        <option value="52">WIN Learning · booth 2341</option>
+        <option value="53">XAP · booth 1829</option>
+        <option value="54">Xello · booth 1622</option>
+        <option value="55">YouScience · booth 1433</option>
+        <optgroup label="Not on the list">
+          <option value="other">Other company (type it)</option>
+        </optgroup>
+      </select>
+      <input id="companyOther" placeholder="Company name" autocapitalize="words" hidden style="margin-top:8px">
+      <div class="tip" id="tip" hidden></div>
+    </div>
+
     <div class="row">
       <div><label for="firstName">First name <span class="req">*</span></label><input id="firstName" autocapitalize="words" enterkeyhint="next"></div>
       <div><label for="lastName">Last name <span class="req">*</span></label><input id="lastName" autocapitalize="words" enterkeyhint="next"></div>
@@ -89,20 +169,21 @@
     <label for="email">Email <span class="req">*</span></label>
     <input id="email" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
 
-    <label for="org">School / district / organization <span class="req">*</span></label>
-    <input id="org" autocapitalize="words" enterkeyhint="next">
+    <div class="s-only">
+      <label for="org">School / district / organization <span class="req">*</span></label>
+      <input id="org" autocapitalize="words" enterkeyhint="next">
 
-    <label>Who are they?</label>
-    <div class="chips" id="contactType">
-      <button type="button" data-v="Prospect">Prospect</button>
-      <button type="button" data-v="Customer">Customer</button>
-      <button type="button" data-v="Partner">Partner</button>
-      <button type="button" data-v="Government">Government</button>
-      <button type="button" data-v="Exhibitor / vendor">Exhibitor / vendor</button>
-      <button type="button" data-v="Other">Other</button>
-    </div>
+      <label>Who are they?</label>
+      <div class="chips" id="contactType">
+        <button type="button" data-v="Prospect">Prospect</button>
+        <button type="button" data-v="Customer">Customer</button>
+        <button type="button" data-v="Partner">Partner</button>
+        <button type="button" data-v="Government">Government</button>
+        <button type="button" data-v="Exhibitor / vendor">Exhibitor / vendor</button>
+        <button type="button" data-v="Other">Other</button>
+      </div>
 
-    <label for="role">Role</label>
+      <label for="role">Role</label>
     <select id="role">
         <option value="">Select a role…</option>
         <option>CTE / CTAE Director</option>
@@ -117,9 +198,9 @@
         <option>Industry / Employer</option>
         <option>Other</option>
     </select>
-    <input id="roleOther" placeholder="Type their role" autocapitalize="words" hidden style="margin-top:8px">
+      <input id="roleOther" placeholder="Type their role" autocapitalize="words" hidden style="margin-top:8px">
 
-    <label for="state">State</label>
+      <label for="state">State</label>
     <select id="state">
         <option value="">Select a state…</option>
         <option>Alabama</option>
@@ -176,6 +257,22 @@
         <option>Puerto Rico</option>
         <option>Outside the US</option>
     </select>
+    </div>
+
+    <div class="p-only">
+      <label for="jobTitle">Job title</label>
+      <input id="jobTitle" autocapitalize="words" placeholder="e.g. VP Partnerships" enterkeyhint="next">
+
+      <label>Partnership angle <span class="hint" style="font-weight:400">(pick any)</span></label>
+      <div class="chips" id="angle">
+        <button type="button" data-v="Reseller">Reseller</button>
+        <button type="button" data-v="Integration">Integration</button>
+        <button type="button" data-v="Referral">Referral</button>
+        <button type="button" data-v="Co-marketing">Co-marketing</button>
+        <button type="button" data-v="Sponsorship">Sponsorship</button>
+        <button type="button" data-v="Intel only">Intel only</button>
+      </div>
+    </div>
 
     <label for="phone">Phone</label>
     <input id="phone" type="tel" inputmode="tel" enterkeyhint="next">
@@ -189,12 +286,20 @@
     </div>
 
     <label>Next step <span class="hint" style="font-weight:400">(pick any)</span></label>
-    <div class="chips" id="nextStep">
+    <div class="chips s-only" id="nextStep">
       <button type="button" data-v="Book demo">Book demo</button>
       <button type="button" data-v="Send info">Send info</button>
       <button type="button" data-v="Send pricing">Send pricing</button>
       <button type="button" data-v="Intro to decision maker">Intro to decision maker</button>
       <button type="button" data-v="Pilot proposal">Pilot proposal</button>
+      <button type="button" data-v="No follow-up">No follow-up</button>
+    </div>
+    <div class="chips p-only" id="pNextStep">
+      <button type="button" data-v="Book follow-up call">Book follow-up call</button>
+      <button type="button" data-v="Send partner info">Send partner info</button>
+      <button type="button" data-v="Intro to decision maker">Intro to decision maker</button>
+      <button type="button" data-v="Discuss commercials">Discuss commercials</button>
+      <button type="button" data-v="Pilot discussion">Pilot discussion</button>
       <button type="button" data-v="No follow-up">No follow-up</button>
     </div>
 
@@ -205,7 +310,7 @@
     <div class="hint" id="senderHint"></div>
 
     <div class="err" id="err"></div>
-    <button class="primary" type="submit">Save lead</button>
+    <button class="primary" type="submit" id="saveBtn">Save lead</button>
   </form>
 
   <section class="card">
@@ -221,6 +326,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// ===== partner companies (public exhibitor names + booths only) =====
+const PARTNERS = [["21Skills, Inc. (YaizY)", "505"], ["ACT, Inc.", "801"], ["ACTE National", "1217"], ["Big Picture Learning", "2709"], ["Business Professionals of America", "1324"], ["Career Bridge", "2442"], ["Career Launch", "2535"], ["Career Scoops", "834"], ["CareerSafe", "2505"], ["Certification Partners", "833"], ["Chmura Economics & Analytics", "2610"], ["Conover Company", "836"], ["CTE IQ", "2244"], ["CTE Learn", "2943"], ["CTECS", "2528"], ["DECA", "1330"], ["DEPCO Enterprises", "1623"], ["E&I Cooperative Services", "1804"], ["Edmentum (MajorClarity)", "724"], ["FBLA", "1227"], ["FCCLA", "1223"], ["Find Your Grind", "2209"], ["Goodheart-Willcox", "1417"], ["HOSA – Future Health Professionals", "1326"], ["Hour Republic", "2441"], ["iCEV", "1301"], ["Inspire EDU", "2443"], ["Knowledge Pillars", "837"], ["KP Education Systems", "1733"], ["Kuder", "2241"], ["MaiaLearning", "625"], ["MBA Research & Curriculum Center", "1923"], ["NAF", "1924"], ["National Career Academy Coalition", "1935"], ["National FFA Organization", "1229"], ["NOCTI", "917"], ["Overgrad", "1605"], ["Pathful", "2317 / 2907 / 2909"], ["Paxton/Patterson", "1523"], ["Pearson Career Ready", "1017"], ["Roundhouse Partnership Solutions", "521"], ["SchooLinks", "2135"], ["SkillShiftEd", "542"], ["SkillsUSA", "2417"], ["SREB", "2233"], ["Stukent", "1609 / 1617"], ["Technical Training Aids (TTA)", "901"], ["The AET (Academic Experience Tracker)", "2926"], ["Tiggbee", "2229"], ["Transfr", "740"], ["Trivium CTE", "420"], ["Wayground", "543"], ["WIN Learning", "2341"], ["XAP", "1829"], ["Xello", "1622"], ["YouScience", "1433"]];
+
 // ===== settings =====
 const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzRliYMvBuBxdDxvBPm6YO9o7MihF21XbjUmo4t5czh_2VnGiD3OQt3AMsguKSi9I7aOQ/exec';
 const TOKEN = 'cc-acte-2026-7f3k9q';
@@ -278,19 +386,48 @@ document.getElementById('whoChange').addEventListener('click', () => {
 const contactType = seg('contactType', '', true);
 const interest = seg('interest', '', true);
 const sendBox = document.getElementById('sendEmail');
-const nextStep = multi('nextStep', v => { sendBox.checked = !v.has('No follow-up'); });
+const syncEmailBox = v => { sendBox.checked = !v.has('No follow-up'); };
+const nextStep = multi('nextStep', syncEmailBox);
+const pNextStep = multi('pNextStep', syncEmailBox);
+const angle = multi('angle');
+
+// ----- Sales lead / Partner mode (remembered per phone) -----
+const MODE = 'acteLeads.mode';
+let savedMode = 'sales'; try { savedMode = localStorage.getItem(MODE) || 'sales'; } catch (e) {}
+const mode = seg('mode', savedMode, false, v => { try { localStorage.setItem(MODE, v); } catch (e) {} applyMode(); });
+function applyMode() {
+  const p = mode.v === 'partner';
+  document.body.classList.toggle('partner', p);
+  document.getElementById('saveBtn').textContent = p ? 'Save partner' : 'Save lead';
+  document.getElementById('err').textContent = '';
+  updateHint();
+}
 
 // role "Other" → free text
 const roleSel = document.getElementById('role'), roleOther = document.getElementById('roleOther');
 roleSel.addEventListener('change', () => { roleOther.hidden = roleSel.value !== 'Other'; if (!roleOther.hidden) roleOther.focus(); });
 
+// company picker → booth, priority and pitch
+const compSel = document.getElementById('company'), compOther = document.getElementById('companyOther'), tip = document.getElementById('tip');
+compSel.addEventListener('change', () => {
+  compOther.hidden = compSel.value !== 'other';
+  const p = PARTNERS[compSel.value];
+  tip.textContent = '';
+  if (p) {
+    const add = (label, text) => { if (!text) return; const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = label + ' '; d.append(b, document.createTextNode(text)); tip.appendChild(d); };
+    add('Booth', p[1]);
+  }
+  tip.hidden = !p;
+  if (!compOther.hidden) compOther.focus();
+});
+
 function updateHint() {
   const s = SENDER_FOR[who.v];
   document.getElementById('senderHint').textContent = s
-    ? 'Email will come from ' + (s === 'Greg' ? 'Greg' : 'Nai') + "'s Gmail once this lead syncs."
+    ? (mode.v === 'partner' ? 'Partner email' : 'Email') + ' will come from ' + (s === 'Greg' ? 'Greg' : 'Nai') + "'s Gmail once this syncs."
     : 'Pick who is using this phone at the top.';
 }
-showWho();
+showWho(); applyMode();
 
 // ===== form =====
 const f = document.getElementById('f');
@@ -298,29 +435,41 @@ const val = id => document.getElementById(id).value.trim();
 f.addEventListener('submit', e => {
   e.preventDefault();
   const err = document.getElementById('err'); err.textContent = '';
+  const isP = mode.v === 'partner';
   const email = val('email');
+  const company = isP ? (compSel.value === 'other' ? val('companyOther') : (PARTNERS[compSel.value] || [''])[0]) : '';
   const problems = [];
   if (!who.v) problems.push('who is using this phone');
+  if (isP && !company) problems.push('company');
   if (!val('firstName')) problems.push('first name');
   if (!val('lastName')) problems.push('last name');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('a valid email');
-  if (!val('org')) problems.push('school / district');
+  if (!isP && !val('org')) problems.push('school / district');
   if (problems.length) { err.textContent = 'Still needed: ' + problems.join(', ') + '.'; return; }
-  const role = roleSel.value === 'Other' ? (val('roleOther') ? 'Other: ' + val('roleOther') : 'Other') : roleSel.value;
-  const lead = {
-    id: uid(), capturedAt: new Date().toISOString(), capturedBy: who.v,
-    firstName: val('firstName'), lastName: val('lastName'), email: email,
-    org: val('org'), contactType: contactType.v, role: role, state: val('state'), phone: val('phone'),
-    interest: interest.v, nextStep: Array.from(nextStep.v).join(', '), notes: val('notes'),
-    sendEmail: sendBox.checked, synced: false
+  const base = {
+    id: uid(), kind: isP ? 'partner' : 'sales', capturedAt: new Date().toISOString(), capturedBy: who.v,
+    firstName: val('firstName'), lastName: val('lastName'), email: email, phone: val('phone'),
+    interest: interest.v, notes: val('notes'), sendEmail: sendBox.checked, synced: false
   };
+  let lead;
+  if (isP) {
+    const p = PARTNERS[compSel.value];
+    lead = Object.assign(base, { org: company, booth: p ? p[1] : '', priority: '',
+      jobTitle: val('jobTitle'), angle: Array.from(angle.v).join(', '), nextStep: Array.from(pNextStep.v).join(', ') });
+  } else {
+    const role = roleSel.value === 'Other' ? (val('roleOther') ? 'Other: ' + val('roleOther') : 'Other') : roleSel.value;
+    lead = Object.assign(base, { org: val('org'), contactType: contactType.v, role: role, state: val('state'),
+      nextStep: Array.from(nextStep.v).join(', ') });
+  }
   const all = load(); all.unshift(lead); save(all);
-  ['firstName','lastName','email','org','roleOther','phone','notes'].forEach(id => document.getElementById(id).value = '');
+  ['firstName','lastName','email','org','roleOther','phone','notes','jobTitle','companyOther'].forEach(id => document.getElementById(id).value = '');
   roleSel.value = ''; roleOther.hidden = true; document.getElementById('state').value = '';
-  contactType.v = ''; contactType.paint(); interest.v = ''; interest.paint(); nextStep.v.clear(); nextStep.paint();
+  compSel.value = ''; compOther.hidden = true; tip.hidden = true;
+  [contactType, interest].forEach(s => { s.v = ''; s.paint(); });
+  [nextStep, pNextStep, angle].forEach(s => { s.v.clear(); s.paint(); });
   sendBox.checked = true;
   render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-  toast('Saved ✓ ' + lead.firstName + (navigator.onLine ? '' : ' (will sync when there’s signal)'));
+  toast('Saved ✓ ' + lead.firstName + (isP ? ' (' + company + ')' : '') + (navigator.onLine ? '' : ' – will sync when there’s signal'));
   sync();
 });
 
@@ -333,7 +482,7 @@ function render() {
   all.slice(0, 50).forEach(l => {
     const row = document.createElement('div'); row.className = 'lead';
     const left = document.createElement('div');
-    const w = document.createElement('div'); w.className = 'who'; w.textContent = (l.firstName + ' ' + l.lastName).trim() + (l.interest === 'Hot' ? ' 🔥' : '');
+    const w = document.createElement('div'); w.className = 'who'; w.textContent = (l.kind === 'partner' ? '🤝 ' : '') + (l.firstName + ' ' + l.lastName).trim() + (l.interest === 'Hot' ? ' 🔥' : '');
     const m = document.createElement('div'); m.className = 'meta';
     m.textContent = [l.org, l.email, 'by ' + l.capturedBy, new Date(l.capturedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })].filter(Boolean).join(' · ');
     left.append(w, m);
@@ -376,7 +525,7 @@ setInterval(() => sync(), 30000);
 
 // ===== backup =====
 document.getElementById('export').addEventListener('click', () => {
-  const cols = ['capturedAt','capturedBy','firstName','lastName','email','phone','org','contactType','role','state','interest','nextStep','notes','sendEmail','synced'];
+  const cols = ['kind','capturedAt','capturedBy','firstName','lastName','email','phone','org','booth','priority','jobTitle','contactType','role','state','angle','interest','nextStep','notes','sendEmail','synced'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const csv = [cols.join(',')].concat(load().map(l => cols.map(c => q(l[c])).join(','))).join('\n');
   const a = document.createElement('a');
