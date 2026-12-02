@@ -1,7 +1,7 @@
 // Offline cache for the ACTE leads app.
 // Pages: try the network first (so updates show straight away), fall back to the saved copy
 // after 3 seconds or when offline. Other files: saved copy first, refreshed in the background.
-const VERSION = 'acte-leads-v3';
+const VERSION = 'acte-leads-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
