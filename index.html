@@ -72,6 +72,8 @@
   .qr-name { font-size:22px; font-weight:800; margin-bottom:12px; } .qr-name span { color:var(--o); }
   .qr-img svg { width:100%; height:auto; display:block; }
   .qr-hint { color:var(--mute); font-size:15px; margin:12px 0 4px; }
+  .scanbtn { width:100%; margin-top:14px; padding:13px; font-size:17px; font-weight:700; border-radius:12px; border:2px dashed var(--o); background:#fff7f1; color:var(--o-dark); }
+  .scanbtn:disabled { opacity:.6; }
 </style>
 </head>
 <body>
@@ -100,6 +102,10 @@
         <button type="button" data-v="Kelli">Kelli</button>
       </div>
     </div>
+
+    <button type="button" class="scanbtn" id="scanBtn">📷 Scan badge</button>
+    <input type="file" id="scanInput" accept="image/*" capture="environment" hidden>
+    <div class="hint" id="scanStatus" hidden></div>
 
     <div class="p-only">
       <label for="company">Company <span class="req">*</span></label>
@@ -458,6 +464,107 @@ cardBtn.addEventListener('click', () => {
 });
 document.getElementById('qrClose').addEventListener('click', () => { qrOverlay.hidden = true; });
 qrOverlay.addEventListener('click', e => { if (e.target === qrOverlay) qrOverlay.hidden = true; });
+
+// ===== badge scan: photo → on-phone text reading → fill name, organization, state =====
+const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',PR:'Puerto Rico'};
+const SIMD = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); } catch (e) { return false; } })();
+const CORE = SIMD ? 'tesseract-core-simd-lstm' : 'tesseract-core-lstm';
+const OCR_FILES = ['ocr/tesseract.min.js','ocr/worker.min.js','ocr/' + CORE + '.js','ocr/' + CORE + '.wasm','ocr/eng.traineddata.gz'];
+let ocrWorker = null;
+function loadScript(src) { return new Promise((res, rej) => { if (window.Tesseract) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function getOcr() {
+  if (ocrWorker) return ocrWorker;
+  await loadScript('ocr/tesseract.min.js');
+  const base = new URL('ocr/', location.href).href;
+  ocrWorker = await Tesseract.createWorker('eng', 1, { workerPath: base + 'worker.min.js', corePath: base + CORE + '.js', langPath: base.replace(/\/$/, ''), gzip: true, workerBlobURL: false });
+  await ocrWorker.setParameters({ tessedit_pageseg_mode: '11' });
+  return ocrWorker;
+}
+// Keep only dark, colourless pixels (badge text) so the colourful border doesn't confuse the reader.
+async function prepImage(file, cutoff) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const img = ctx.getImageData(0, 0, c.width, c.height), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]);
+    const sat = mx ? (mx - mn) * 255 / mx : 0;
+    const v = (mx < cutoff && sat < 90) ? 0 : 255;
+    d[i] = d[i+1] = d[i+2] = v;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+const JUNK = /booth|expo|vision|acte|careertech|centennial|celebration|floor|access|exhibitor|attendee|speaker|staff|^\W*$/i;
+function parseBadge(lines) {
+  const L = lines.filter(l => l.confidence >= 70).map(l => ({ t: l.text.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9.)]+$/g, '').trim(), y: l.bbox.y0, h: l.bbox.y1 - l.bbox.y0 }))
+    .filter(l => l.t.length >= 2).sort((a, b) => a.y - b.y);
+  const out = {};
+  for (const l of L) { if (/^[A-Z]{2}$/.test(l.t) && STATES[l.t]) { out.state = STATES[l.t]; l.used = 1; } if (/^\d{5,8}$/.test(l.t)) { out.badgeId = l.t; l.used = 1; } }
+  const text = L.filter(l => !l.used && !JUNK.test(l.t) && !/\d{4}/.test(l.t));
+  const nick = text.filter(l => /^[A-Z][A-Z'\-]+$/.test(l.t)).sort((a, b) => b.h - a.h)[0];
+  const isName = t => /^[A-Za-z][A-Za-z'.\-]+( [A-Za-z][A-Za-z'.\-]*){1,3}$/.test(t) && t !== t.toUpperCase();
+  let nameIdx = text.findIndex(l => isName(l.t) && (!nick || l.y > nick.y));
+  if (nameIdx < 0) nameIdx = text.findIndex(l => isName(l.t));
+  if (nameIdx >= 0) {
+    const parts = text[nameIdx].t.split(' ');
+    out.firstName = parts[0]; out.lastName = parts.slice(1).join(' ');
+    const org = text.slice(nameIdx + 1).find(l => l.t.length >= 3 && /[a-z]/i.test(l.t));
+    if (org) out.org = org.t;
+  } else if (nick) {
+    out.firstName = nick.t.charAt(0) + nick.t.slice(1).toLowerCase();
+  }
+  if (nick && out.firstName && out.firstName.toLowerCase() !== nick.t.toLowerCase() && nameIdx >= 0) out.preferred = nick.t.charAt(0) + nick.t.slice(1).toLowerCase();
+  return out;
+}
+async function readBadge(file) {
+  const w = await getOcr();
+  let best = {};
+  for (const cutoff of [110, 150]) {
+    const canvas = await prepImage(file, cutoff);
+    const { data } = await w.recognize(canvas, {}, { blocks: true });
+    const lines = []; (data.blocks || []).forEach(b => b.paragraphs.forEach(p => p.lines.forEach(l => lines.push(l))));
+    const r = parseBadge(lines);
+    if (r.firstName && r.org) return r;
+    if (Object.keys(r).length > Object.keys(best).length) best = r;
+  }
+  return best;
+}
+function normCo(s) { return s.toLowerCase().replace(/\b(inc|llc|ltd|co|corp|company|the)\b|[^a-z0-9]/g, ''); }
+const scanBtn = document.getElementById('scanBtn'), scanInput = document.getElementById('scanInput'), scanStatus = document.getElementById('scanStatus');
+scanBtn.addEventListener('click', () => { scanInput.value = ''; scanInput.click(); getOcr().catch(() => {}); });
+scanInput.addEventListener('change', async () => {
+  const file = scanInput.files && scanInput.files[0]; if (!file) return;
+  scanBtn.disabled = true; scanBtn.textContent = 'Reading badge…'; scanStatus.hidden = true;
+  try {
+    const r = await readBadge(file);
+    const got = [];
+    if (r.firstName) { document.getElementById('firstName').value = r.firstName; got.push('name'); }
+    if (r.lastName) document.getElementById('lastName').value = r.lastName;
+    if (r.org) {
+      if (mode.v === 'partner') {
+        const n = normCo(r.org); const i = PARTNERS.findIndex(p => { const m = normCo(p[0]); return m && (m === n || (m.length >= 5 && n.length >= 5 && (n.includes(m) || m.includes(n)))); });
+        if (i >= 0) compSel.value = String(i); else { compSel.value = 'other'; compOther.value = r.org; }
+        compSel.dispatchEvent(new Event('change'));
+      } else document.getElementById('org').value = r.org;
+      got.push('organization');
+    }
+    if (r.state && mode.v !== 'partner') { document.getElementById('state').value = r.state; got.push('state'); }
+    if (r.badgeId || r.preferred) {
+      const n = document.getElementById('notes'); const extra = [r.preferred ? 'Goes by ' + r.preferred : '', r.badgeId ? 'Badge #' + r.badgeId : ''].filter(Boolean).join('. ');
+      if (!n.value.includes(extra)) n.value = (n.value ? n.value + '\n' : '') + extra;
+    }
+    scanStatus.hidden = false;
+    scanStatus.textContent = got.length ? 'Filled in ' + got.join(', ') + ' from the badge. Check them, then add their email.' : 'Couldn’t read that badge. Try again closer, flat on, without glare.';
+    if (got.length) document.getElementById('email').focus();
+  } catch (e) {
+    scanStatus.hidden = false; scanStatus.textContent = navigator.onLine ? 'Badge reader didn’t load. Try once more.' : 'The badge reader needs signal once to download. Type the details for now.';
+  } finally { scanBtn.disabled = false; scanBtn.textContent = '📷 Scan badge'; }
+});
+// Download the badge reader in the background when there's signal, so it works offline later.
+if (navigator.onLine) setTimeout(() => { let k = ''; try { k = localStorage.getItem('acteLeads.ocr') || ''; } catch (e) {}
+  if (k !== 'v2') Promise.all(OCR_FILES.map(f => fetch(f).then(r => { if (!r.ok) throw 0; return r.blob(); }))).then(() => { try { localStorage.setItem('acteLeads.ocr', 'v2'); } catch (e) {} }).catch(() => {}); }, 4000);
 
 showWho(); applyMode(); updateCardBtn();
 
